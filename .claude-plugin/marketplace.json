@@ -1,0 +1,16 @@
+{
+  "name": "okf-local",
+  "owner": {
+    "name": "OKF Claude Code Plugin"
+  },
+  "metadata": {
+    "description": "Local marketplace hosting the Open Knowledge Format (OKF) plugin for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "okf",
+      "source": "./okf",
+      "description": "Author, validate, index, and visualize Open Knowledge Format (OKF) knowledge bundles — directories of markdown + YAML frontmatter that humans and agents both read."
+    }
+  ]
+}

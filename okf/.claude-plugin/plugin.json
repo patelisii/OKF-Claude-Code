@@ -1,0 +1,18 @@
+{
+  "name": "okf",
+  "displayName": "Open Knowledge Format",
+  "version": "0.1.0",
+  "description": "Author, validate, index, and visualize Open Knowledge Format (OKF) knowledge bundles — directories of markdown + YAML frontmatter that humans and agents both read. A Claude Code-native replication of Google's OKF reference tooling.",
+  "author": {
+    "name": "OKF Claude Code Plugin"
+  },
+  "keywords": [
+    "okf",
+    "open-knowledge-format",
+    "knowledge-base",
+    "metadata",
+    "markdown",
+    "agents"
+  ],
+  "license": "Apache-2.0"
+}

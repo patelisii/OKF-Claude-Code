@@ -1,0 +1,54 @@
+#!/bin/sh
+# OKF git post-commit hook — keep the knowledge bundle current with committed progress.
+#
+# A commit is a coherent unit of progress, so it's the natural moment to let the
+# bundle catch up. This hook: (1) refreshes generated artifacts, (2) detects
+# knowledge drift introduced by the commit, and (3) if drift is found, runs the
+# OKF enrichment agent headlessly to author/update the affected concepts, then
+# amends the bundle update into a follow-up commit.
+#
+# INSTALL (from your research repo root):
+#   ln -sf "$OKF/scripts/../hooks/post-commit" .git/hooks/post-commit
+#   chmod +x .git/hooks/post-commit
+# or copy it:  cp "$OKF/hooks/post-commit" .git/hooks/ && chmod +x .git/hooks/post-commit
+#
+# CONFIGURE the two paths below for your machine/repo.
+# ---------------------------------------------------------------------------
+
+# Absolute path to the plugin's `okf/` directory (contains scripts/).
+OKF="${OKF_PLUGIN_DIR:-/Users/patrickelisii/coding_stuff/okf/okf-claude-code-plugin/okf}"
+# The bundle directory inside this repo (committed alongside code).
+BUNDLE="${OKF_BUNDLE:-$(git rev-parse --show-toplevel)/knowledge}"
+
+REPO="$(git rev-parse --show-toplevel)"
+
+# Recursion guard: the bundle commit we make below re-triggers post-commit.
+[ -n "$OKF_POST_COMMIT" ] && exit 0
+[ -d "$BUNDLE" ] || exit 0   # no bundle in this repo; nothing to do.
+
+# 1) Mechanical refresh — always cheap, always safe.
+python3 "$OKF/scripts/okf_sync.py" "$BUNDLE" >/dev/null 2>&1 || true
+
+# 2) Knowledge-drift check over the repo.
+REPORT="$(python3 "$OKF/scripts/okf_drift.py" "$REPO" --bundle "$BUNDLE" 2>/dev/null || true)"
+printf '%s\n' "$REPORT" | grep -q "up to date" && exit 0
+
+echo "[okf] knowledge drift detected after commit $(git rev-parse --short HEAD):"
+printf '%s\n' "$REPORT" | sed 's/^/[okf] /'
+
+# 3) Enrich headlessly (best-effort). Requires the `claude` CLI on PATH.
+if command -v claude >/dev/null 2>&1; then
+  echo "[okf] running enrichment agent..."
+  claude -p "/okf:audit $REPO --bundle $BUNDLE" \
+    --permission-mode acceptEdits >/dev/null 2>&1 || \
+    echo "[okf] enrichment did not complete; run '/okf:audit $REPO --bundle $BUNDLE' manually."
+  python3 "$OKF/scripts/okf_sync.py" "$BUNDLE" >/dev/null 2>&1 || true
+  if ! git diff --quiet -- "$BUNDLE" 2>/dev/null; then
+    OKF_POST_COMMIT=1 git add "$BUNDLE"
+    OKF_POST_COMMIT=1 git commit --no-verify -m "okf: sync knowledge bundle for $(git rev-parse --short HEAD)" >/dev/null 2>&1 || true
+    echo "[okf] bundle updated and committed."
+  fi
+else
+  echo "[okf] 'claude' CLI not found — bundle not auto-enriched. Run '/okf:audit $REPO --bundle $BUNDLE' to catch up."
+fi
+exit 0
