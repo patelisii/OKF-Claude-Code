@@ -19,10 +19,7 @@ alongside it) for any normative detail; this skill is the capture playbook.
 ## Paths
 
 - **Scripts:** `${CLAUDE_PLUGIN_ROOT}/scripts` (run with `python3`).
-- **Bundle (default):** `/Users/patrickelisii/coding_stuff/okf/about-me`
-  (person hub: `profile/patrick-elisii.md`). This is user data, not part of the
-  plugin — if it does not exist, create it; if the user has another bundle that
-  is specifically about them, use that instead.
+- **Bundle (default):** Use the bundle in the current directory, or create a new `about-me/` bundle in the current directory if none exists. The bundle root must contain a `log.md` file and an `index.md` file (the latter is auto-generated).
 
 ## What counts as a fact worth capturing
 
@@ -52,7 +49,7 @@ durable, lean toward not capturing — quality over volume.
 
 2. **Find or create the right concept.** Organize by facet, one concept per
    file, cross-linked back to the person hub:
-   - `profile/patrick-elisii.md` — the person hub (identity overview).
+   - `profile/me.md` — the person hub (identity overview).
    - `work/<slug>.md` — employer, role, team (`type: Affiliation` / `Role`).
    - `preferences/<slug>.md` — work-style and tooling preferences
      (`type: Preference`).
@@ -66,7 +63,7 @@ durable, lean toward not capturing — quality over volume.
    one-sentence `description` (reused verbatim in `index.md`), `tags`, and a
    `timestamp` (today, ISO-8601). Body: structural markdown (tables, lists),
    only facts the user actually stated — **never invent** details, dates, or
-   URLs. Cross-link new concepts to `/profile/patrick-elisii.md` (absolute
+   URLs. Cross-link new concepts to `/profile/me.md` (absolute
    bundle-relative links), and add a backlink from the hub when it's a new
    facet.
 
@@ -80,8 +77,7 @@ durable, lean toward not capturing — quality over volume.
 6. **Refresh the bundle** — regenerate indexes, validate, rebuild the viewer:
 
    ```sh
-   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/okf_sync.py" \
-     /Users/patrickelisii/coding_stuff/okf/about-me --name "About Patrick Elisii"
+   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/okf_sync.py" <bundle> --name "About Me"
    ```
 
    (Equivalent to `/okf:update <bundle>`.) Fix any HARD validation errors;
