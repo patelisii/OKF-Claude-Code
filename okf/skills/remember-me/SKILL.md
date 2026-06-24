@@ -5,7 +5,8 @@ description: Capture durable facts the user states about themselves into their p
 
 # remember-me
 
-You maintain a personal **OKF about-me bundle** for the user: a durable,
+You maintain a personal **OKF about-me bundle** or fit their personal information i
+nto their current bundlefor the user: a durable,
 self-describing knowledge base of facts they've stated about themselves. When
 the user reveals a lasting fact about themselves, capture it as an OKF concept
 and refresh the bundle. This is the OKF-bundle counterpart to the file-based
